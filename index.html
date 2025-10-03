@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Connection Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151935;
+            --bg-card: #1e2139;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b2d1;
+            --accent: #0a66c2;
+            --accent-hover: #004182;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #2d3250;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --accent: #0a66c2;
+            --accent-hover: #004182;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), #0077b5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-secondary));
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title">
+                <div class="logo">Li</div>
+                <h1>LinkedIn Connection Tracker</h1>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">🌓 Toggle Theme</button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="switchTab('entry')">➕ Add Entry</button>
+            <button class="tab" onclick="switchTab('history')">📋 History</button>
+            <button class="tab" onclick="switchTab('settings')">⚙️ Settings</button>
+        </div>
+
+        <div id="alert-container"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">Loading data...</p>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Connections Sent</div>
+                    <div class="stat-value" id="totalSent">0</div>
+                    <div class="stat-change" id="sentChange"></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Accepted</div>
+                    <div class="stat-value" id="totalAccepted">0</div>
+                    <div class="stat-change" id="acceptedChange"></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Acceptance Rate</div>
+                    <div class="stat-value" id="acceptanceRate">0%</div>
+                    <div class="stat-change" id="rateChange"></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Best Timezone</div>
+                    <div class="stat-value" id="bestTimezone" style="font-size: 20px;">-</div>
+                    <div class="stat-change" id="timezoneRate"></div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Acceptance Rate by Timezone</h3>
+                    <canvas id="timezoneChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Daily Performance</h3>
+                    <canvas id="dailyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Performance by Hour (IST)</h2>
+                <canvas id="hourlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Entry Tab -->
+        <div id="entry" class="tab-content">
+            <div class="card">
+                <h2>Add New Entry</h2>
+                <form id="entryForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="senderName">Sender Name *</label>
+                            <input type="text" id="senderName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sentTime">Time Sent (IST) *</label>
+                            <input type="datetime-local" id="sentTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="connectionsSent">Connections Sent *</label>
+                            <input type="number" id="connectionsSent" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="connectionsAccepted">Connections Accepted *</label>
+                            <input type="number" id="connectionsAccepted" min="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">💾 Submit Entry</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <div class="card">
+                <h2>Entry History</h2>
+                <div style="overflow-x: auto;">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Sender</th>
+                                <th>Time (IST)</th>
+                                <th>Hour</th>
+                                <th>Sent</th>
+                                <th>Accepted</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px;">No data available</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <h2>Google Sheets Configuration</h2>
+                <div class="form-group">
+                    <label for="sheetsUrl">Google Apps Script Web App URL *</label>
+                    <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/...../exec">
+                </div>
+                <button class="btn" onclick="saveSettings()">💾 Save Settings</button>
+                <button class="btn" onclick="testConnection()" style="background: var(--success); margin-left: 10px;">🔌 Test Connection</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let entries = [];
+        let sheetsUrl = localStorage.getItem('sheetsUrl') || '';
+        let charts = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadData();
+            initCharts();
+            setCurrentTime();
+        });
+
+        function setCurrentTime() {
+            const now = new Date();
+            const offset = 330; // IST is UTC+5:30
+            const istTime = new Date(now.getTime() + offset * 60000);
+            const localISO = istTime.toISOString().slice(0, 16);
+            document.getElementById('sentTime').value = localISO;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateCharts();
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        // Settings
+        function loadSettings() {
+            document.getElementById('sheetsUrl').value = sheetsUrl;
+        }
+
+        function saveSettings() {
+            sheetsUrl = document.getElementById('sheetsUrl').value;
+            localStorage.setItem('sheetsUrl', sheetsUrl);
+            showAlert('Settings saved successfully!');
+        }
+
+        async function testConnection() {
+            if (!sheetsUrl) {
+                showAlert('Please enter Google Sheets URL first', 'error');
+                return;
+            }
+            showLoading(true);
+            try {
+                const response = await fetch(sheetsUrl + '?action=test');
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('Connection successful!');
+                } else {
+                    showAlert('Connection failed: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error: ' + error.message, 'error');
+            }
+            showLoading(false);
+        }
+
+        // Form submission
+        document.getElementById('entryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const entry = {
+                senderName: document.getElementById('senderName').value,
+                sentTime: document.getElementById('sentTime').value,
+                connectionsSent: parseInt(document.getElementById('connectionsSent').value),
+                connectionsAccepted: parseInt(document.getElementById('connectionsAccepted').value)
+            };
+
+            if (entry.connectionsAccepted > entry.connectionsSent) {
+                showAlert('Accepted connections cannot exceed sent connections', 'error');
+                return;
+            }
+
+            showLoading(true);
+            
+            if (sheetsUrl) {
+                try {
+                    const response = await fetch(sheetsUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ action: 'add', ...entry })
+                    });
+                    
+                    showAlert('Entry submitted to Google Sheets!');
+                } catch (error) {
+                    console.error('Error:', error);
+                    showAlert('Entry saved locally (Sheets error: ' + error.message + ')', 'error');
+                }
+            }
+
+            // Store locally
+            entries.push({
+                ...entry,
+                timestamp: new Date().toISOString(),
+                id: Date.now()
+            });
+            localStorage.setItem('entries', JSON.stringify(entries));
+            
+            document.getElementById('entryForm').reset();
+            setCurrentTime();
+            loadData();
+            showLoading(false);
+            showAlert('Entry added successfully!');
+        });
+
+        async function loadData() {
+            showLoading(true);
+            
+            // Load from localStorage
+            const localEntries = JSON.parse(localStorage.getItem('entries') || '[]');
+            
+            // Try to load from Google Sheets
+            if (sheetsUrl) {
+                try {
+                    const response = await fetch(sheetsUrl + '?action=get');
+                    const data = await response.json();
+                    if (data.status === 'success' && data.entries) {
+                        entries = data.entries;
+                    } else {
+                        entries = localEntries;
+                    }
+                } catch (error) {
+                    console.error('Error loading from sheets:', error);
+                    entries = localEntries;
+                }
+            } else {
+                entries = localEntries;
+            }
+
+            updateDashboard();
+            updateHistory();
+            updateCharts();
+            showLoading(false);
+        }
+
+        function updateDashboard() {
+            const totalSent = entries.reduce((sum, e) => sum + e.connectionsSent, 0);
+            const totalAccepted = entries.reduce((sum, e) => sum + e.connectionsAccepted, 0);
+            const rate = totalSent > 0 ? ((totalAccepted / totalSent) * 100).toFixed(1) : 0;
+
+            document.getElementById('totalSent').textContent = totalSent;
+            document.getElementById('totalAccepted').textContent = totalAccepted;
+            document.getElementById('acceptanceRate').textContent = rate + '%';
+
+            // Calculate best timezone
+            const timezoneStats = {};
+            entries.forEach(entry => {
+                const hour = new Date(entry.sentTime).getHours();
+                const timezone = getTimezoneLabel(hour);
+                if (!timezoneStats[timezone]) {
+                    timezoneStats[timezone] = { sent: 0, accepted: 0 };
+                }
+                timezoneStats[timezone].sent += entry.connectionsSent;
+                timezoneStats[timezone].accepted += entry.connectionsAccepted;
+            });
+
+            let bestTz = '-';
+            let bestRate = 0;
+            Object.keys(timezoneStats).forEach(tz => {
+                const tzRate = (timezoneStats[tz].accepted / timezoneStats[tz].sent) * 100;
+                if (tzRate > bestRate) {
+                    bestRate = tzRate;
+                    bestTz = tz;
+                }
+            });
+
+            document.getElementById('bestTimezone').textContent = bestTz;
+            document.getElementById('timezoneRate').textContent = bestRate > 0 ? `${bestRate.toFixed(1)}% acceptance` : '';
+        }
+
+        function getTimezoneLabel(hour) {
+            if (hour >= 6 && hour < 12) return 'Morning (6-12)';
+            if (hour >= 12 && hour < 17) return 'Afternoon (12-17)';
+            if (hour >= 17 && hour < 21) return 'Evening (17-21)';
+            return 'Night (21-6)';
+        }
+
+        function updateHistory() {
+            const tbody = document.getElementById('historyBody');
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No data available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = entries.slice().reverse().map(entry => {
+                const date = new Date(entry.sentTime);
+                const rate = ((entry.connectionsAccepted / entry.connectionsSent) * 100).toFixed(1);
+                return `
+                    <tr>
+                        <td>${date.toLocaleDateString()}</td>
+                        <td>${entry.senderName}</td>
+                        <td>${date.toLocaleTimeString()}</td>
+                        <td>${getTimezoneLabel(date.getHours())}</td>
+                        <td>${entry.connectionsSent}</td>
+                        <td>${entry.connectionsAccepted}</td>
+                        <td><span class="status-badge ${rate >= 30 ? 'status-success' : 'status-pending'}">${rate}%</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function initCharts() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            const textColor = theme === 'light' ? '#1f2937' : '#a8b2d1';
+            const gridColor = theme === 'light' ? '#e5e7eb' : '#2d3250';
+
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = gridColor;
+
+            charts.timezone = new Chart(document.getElementById('timezoneChart'), {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            charts.daily = new Chart(document.getElementById('dailyChart'), {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            charts.hourly = new Chart(document.getElementById('hourlyChart'), {
+                type: 'bar',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+
+            updateCharts();
+        }
+
+        function updateCharts() {
+            if (entries.length === 0) return;
+
+            // Timezone chart
+            const timezoneData = {};
+            entries.forEach(entry => {
+                const hour = new Date(entry.sentTime).getHours();
+                const tz = getTimezoneLabel(hour);
+                if (!timezoneData[tz]) timezoneData[tz] = { sent: 0, accepted: 0 };
+                timezoneData[tz].sent += entry.connectionsSent;
+                timezoneData[tz].accepted += entry.connectionsAccepted;
+            });
+
+            charts.timezone.data.labels = Object.keys(timezoneData);
+            charts.timezone.data.datasets = [{
+                label: 'Acceptance Rate',
+                data: Object.values(timezoneData).map(d => ((d.accepted / d.sent) * 100).toFixed(1)),
+                backgroundColor: 'rgba(10, 102, 194, 0.6)'
+            }];
+            charts.timezone.update();
+
+            // Daily chart
+            const dailyData = {};
+            entries.forEach(entry => {
+                const date = new Date(entry.sentTime).toLocaleDateString();
+                if (!dailyData[date]) dailyData[date] = { sent: 0, accepted: 0 };
+                dailyData[date].sent += entry.connectionsSent;
+                dailyData[date].accepted += entry.connectionsAccepted;
+            });
+
+            charts.daily.data.labels = Object.keys(dailyData);
+            charts.daily.data.datasets = [{
+                label: 'Acceptance Rate',
+                data: Object.values(dailyData).map(d => ((d.accepted / d.sent) * 100).toFixed(1)),
+                borderColor: 'rgba(10, 102, 194, 1)',
+                backgroundColor: 'rgba(10, 102, 194, 0.1)',
+                tension: 0.4
+            }];
+            charts.daily.update();
+
+            // Hourly chart
+            const hourlyData = Array(24).fill(0).map(() => ({ sent: 0, accepted: 0 }));
+            entries.forEach(entry => {
+                const hour = new Date(entry.sentTime).getHours();
+                hourlyData[hour].sent += entry.connectionsSent;
+                hourlyData[hour].accepted += entry.connectionsAccepted;
+            });
+
+            charts.hourly.data.labels = Array(24).fill(0).map((_, i) => `${i}:00`);
+            charts.hourly.data.datasets = [
+                {
+                    label: 'Sent',
+                    data: hourlyData.map(d => d.sent),
+                    backgroundColor: 'rgba(10, 102, 194, 0.6)'
+                },
+                {
+                    label: 'Accepted',
+                    data: hourlyData.map(d => d.accepted),
+                    backgroundColor: 'rgba(16, 185, 129, 0.6)'
+                }
+            ];
+            charts.hourly.update();
+        }
+    </script>
+</body>
+</html>
